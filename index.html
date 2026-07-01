@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard de Control de Aperturas - Farmacias del Ahorro Honduras</title>
+    <style>
+        :root {
+            --primary-color: #0B2347;   /* Azul marino institucional */
+            --accent-brand: #008F4C;    /* Verde corporativo */
+            --danger-color: #E31219;    /* Rojo de alertas */
+            --primary-light: #e6f0fa;
+            --success-light: #e8f5e9;
+            --danger-light: #fdf2f2;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-body: #f1f5f9;
+            --border-color: #e2e8f0;
+            --muted-button: #64748b;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            margin: 0; 
+            padding: 30px; 
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Pantalla de Login */
+        .login-container {
+            max-width: 450px;
+            margin: 100px auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .login-container h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .btn-login {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .btn-login:hover {
+            background-color: #163666;
+        }
+
+        /* Contenedor Principal App */
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            background: #ffffff; 
+            padding: 35px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.05); 
+        }
+
+        .header-app {
+            border-bottom: 3px solid var(--accent-brand);
+            padding-bottom: 24px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title-area h2 { 
+            color: var(--primary-color); 
+            margin: 0 0 6px 0; 
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .header-title-area .subtitle { 
+            margin: 0; 
+            color: var(--text-muted); 
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .user-badge {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        
+        .config-row { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            background: #f8fafc; 
+            padding: 24px; 
+            border-radius: 12px; 
+            margin-bottom: 28px;
+            border: 1px solid var(--border-color);
+        }
+        .config-group { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .config-group label { 
+            font-weight: 700; 
+            color: var(--primary-color); 
+            font-size: 12px; 
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+        }
+        .config-group select { 
+            padding: 12px 14px; 
+            border-radius: 8px; 
+            border: 1px solid #cbd5e1; 
+            font-size: 14px; 
+            background: #ffffff; 
+            color: var(--text-main);
+            outline: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .config-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(11, 35, 71, 0.1);
+        }
+        .config-group select:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .upload-section { 
+            display: flex; 
+            gap: 24px; 
+            margin-bottom: 28px; 
+        }
+        .upload-box { 
+            border: 2px dashed #cbd5e1; 
+            padding: 30px 24px; 
+            text-align: center; 
+            border-radius: 12px; 
+            background: #ffffff; 
+            cursor: pointer; 
+            flex: 1; 
+            transition: all 0.2s ease-in-out; 
+            position: relative;
+        }
+        .upload-box:hover { 
+            border-color: var(--primary-color);
+            background: #f8fafc; 
+        }
+        .upload-box.success { 
+            border-color: var(--accent-brand); 
+            background: var(--success-light); 
+        }
+        .upload-box strong {
+            display: block;
+            color: var(--primary-color);
+            margin-bottom: 6px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .upload-box .desc {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .summary-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 24px; 
+            margin-bottom: 28px; 
+        }
+        .summary { 
+            display: flex; 
+            gap: 24px; 
+        }
+        .card { 
+            background: #ffffff; 
+            padding: 24px; 
+            border-radius: 12px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02); 
+            border: 1px solid var(--border-color);
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .card .value {
+            font-size: 32px; 
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+        .card.danger { 
+            border-left: 4px solid var(--danger-color); 
+        }
+        .card.danger .value {
+            color: var(--danger-color);
+        }
+        
+        .action-bar { 
+            display: flex; 
+            justify-content: flex-end; 
+            gap: 12px;
+        }
+        .btn-excel { 
+            background-color: var(--accent-brand); 
+            color: #ffffff; 
+            border: none; 
+            padding: 14px 28px; 
+            font-weight: 700; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            transition: all 0.2s ease; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 143, 76, 0.15);
+        }
+        .btn-excel:hover { 
+            background-color: #006636; 
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px -2px rgba(0, 143, 76, 0.2);
+        }
+        .btn-excel:disabled { 
+            background-color: #e2e8f0; 
+            color: #94a3b8;
+            cursor: not-allowed; 
+            box-shadow: none;
+            transform: none;
+        }
+        .btn-clear {
+            background-color: #ffffff;
+            color: var(--muted-button);
+            border: 1px solid #cbd5e1;
+            padding: 14px 24px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-clear:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            border-color: #94a3b8;
+        }
+        .status-msg { 
+            font-size: 13px; 
+            font-weight: 600; 
+            color: var(--primary-color); 
+            margin-top: 10px; 
+            display: block; 
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-top: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background: #ffffff; 
+            font-size: 14px;
+        }
+        th, td { 
+            padding: 16px 20px; 
+            text-align: left; 
+            border-bottom: 1px solid var(--border-color); 
+        }
+        th { 
+            background-color: var(--primary-color); 
+            color: #ffffff; 
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover { 
+            background-color: #f8fafc; 
+        }
+        
+        .badge-tarde { 
+            background-color: var(--danger-color); 
+            color: #ffffff; 
+            padding: 6px 10px; 
+            border-radius: 6px; 
+            font-weight: 700; 
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .text-multa { 
+            color: var(--danger-color); 
+            font-weight: 800; 
+        }
+        .sucursal-focus {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-screen" class="login-container">
+    <h1>Portal de Asistencia</h1>
+    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 25px;">Seleccione su cuenta para acceder al control de aperturas.</p>
+    <div class="config-group" style="text-align: left;">
+        <label for="select-usuario">Usuario / Gerente de Área</label>
+        <select id="select-usuario" style="width: 100%; margin-top: 5px;">
+            <option value="ADMIN">👑 Administrador Global</option>
+            <option value="Bety Lizardo">Bety Lizardo</option>
+            <option value="Cinthia Guevara">Cinthia Guevara</option>
+            <option value="Claudia Benítez">Claudia Benítez</option>
+            <option value="Dennis Rodríguez">Dennis Rodríguez</option>
+            <option value="Diana Fortín">Diana Fortín</option>
+            <option value="Dorina Soto">Dorina Soto</option>
+            <option value="Eduard Hernández">Eduard Hernández</option>
+            <option value="Emilson Díaz">Emilson Díaz</option>
+            <option value="Enma Romero">Enma Romero</option>
+            <option value="Julissa Ramírez">Julissa Ramírez</option>
+            <option value="Laura Hernández">Laura Hernández</option>
+            <option value="Néstor Varela">Néstor Varela</option>
+        </select>
+    </div>
+    <button class="btn-login" onclick="iniciarSesion()">Ingresar al Sistema</button>
+</div>
+
+<div id="main-dashboard" class="container" style="display: none;">
+    <div class="header-app">
+        <div class="header-title-area">
+            <h2>Control de Aperturas Tardías y Penalizaciones</h2>
+            <p class="subtitle">Auditoría automatizada de horarios operativos analizando archivo maestro HTML corporativo.</p>
+        </div>
+        <div class="user-badge">
+            <span>👤 Usuario: <strong id="current-user-display">Admin</strong></span>
+            <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </div>
+    
+    <div class="config-row">
+        <div class="config-group">
+            <label for="select-mes">Mes del Reporte</label>
+            <select id="select-mes">
+                <option value="0">Enero</option>
+                <option value="1">Febrero</option>
+                <option value="2">Marzo</option>
+                <option value="3">Abril</option>
+                <option value="4">Mayo</option>
+                <option value="5" selected>Junio</option>
+                <option value="6">Julio</option>
+                <option value="7">Agosto</option>
+                <option value="8">Septiembre</option>
+                <option value="9">Octubre</option>
+                <option value="10">Noviembre</option>
+                <option value="11">Diciembre</option>
+            </select>
+        </div>
+        <div class="config-group">
+            <label for="select-anio">Año</label>
+            <select id="select-anio">
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+            </select>
+        </div>
+        <div class="config-group">
+            <label for="filtro-ga">Filtrar por Gerente de Área (GA)</label>
+            <select id="filtro-ga" disabled>
+                <option value="TODOS">-- Todos los GAs --</option>
+            </select>
+        </div>
+        <div class="config-group">
+            <label for="filtro-sucursal">Filtrar por Sucursal</label>
+            <select id="filtro-sucursal" disabled>
+                <option value="TODAS">-- Todas las Sucursales --</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="upload-section">
+        <div class="upload-box" id="drop-zone-aperturas">
+            <strong>Carga de Reporte Mensual de Aperturas (.html)</strong>
+            <span class="desc">Arrastra o selecciona el archivo HTML original del sistema de asistencia</span>
+            <input type="file" id="file-aperturas" accept=".html" style="display: none;">
+            <span id="status-aperturas" class="status-msg" style="display:none; color: var(--accent-brand);">¡Reporte HTML cargado e interpretado correctamente!</span>
+        </div>
+    </div>
+
+    <div class="summary-container">
+        <div class="summary">
+            <div class="card">
+                <h3>Total Sucursales Auditadas</h3>
+                <div id="total-evaluadas" class="value">0</div>
+            </div>
+            <div class="card danger">
+                <h3>Eventos de Apertura Tardía</h3>
+                <div id="total-multas" class="value">0</div>
+            </div>
+            <div class="card danger">
+                <h3>Total Penalizaciones Calc.</h3>
+                <div id="monto-total-multas" class="value">L 0.00</div>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <button id="btn-limpiar" class="btn-clear">
+                🗑️ Limpiar Pantalla
+            </button>
+            <button id="btn-exportar" class="btn-excel" disabled>
+                💾 Exportar Informe Ejecutivo (.xls)
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="tabla-resultados">
+            <thead>
+                <tr>
+                    <th>Fecha Desvío</th>
+                    <th>Día</th>
+                    <th>Sucursal</th>
+                    <th>Gerente de Área (GA)</th>
+                    <th>Horario Teórico</th>
+                    <th>Hora Límite (-10 min)</th>
+                    <th>Hora Real Registrada</th>
+                    <th>Estatus</th>
+                    <th>Multa</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 40px; font-weight: 500;">
+                        No se han procesado datos operativos en este momento. Suba el archivo requerido para iniciar la auditoría.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Base de datos de horarios vinculada a GAs
+const matrizHorarios = {
+    "FA01": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA02": { ga: "Diana Fortín", LV: "08:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA03": { ga: "Dorina Soto", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA04": { ga: "Cinthia Guevara", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA05": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA06": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA07": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA08": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA09": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA10": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA11": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA12": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA13": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA14": { ga: "Dorina Soto", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA15": { ga: "Bety Lizardo", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA16": { ga: "Dorina Soto", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA17": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA18": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA19": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA20": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA21": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA22": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA23": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA24": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA25": { ga: "Dorina Soto", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA26": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA27": { ga: "Julissa Ramírez", LV: "08:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA28": { ga: "Cinthia Guevara", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA29": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA30": { ga: "Bety Lizardo", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA31": { ga: "Julissa Ramírez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA32": { ga: "Julissa Ramírez", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA33": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA34": { ga: "Dorina Soto", LV: "08:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA35": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA36": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA37": { ga: "Néstor Varela", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA38": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA39": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA40": { ga: "Bety Lizardo", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA41": { ga: "Cinthia Guevara", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA42": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA43": { ga: "Cinthia Guevara", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA44": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA45": { ga: "Cinthia Guevara", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA46": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA47": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA48": { ga: "Néstor Varela", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA49": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA50": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA51": { ga: "Bety Lizardo", LV: "07:00:00", S: "07:00:00", D: "09:00:00" },
+    "FA52": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA53": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA54": { ga: "Dorina Soto", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA55": { ga: "Néstor Varela", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA56": { ga: "Bety Lizardo", LV: "07:00:00", S: "07:00:00", D: "09:00:00" },
+    "FA57": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA58": { ga: "Bety Lizardo", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA59": { ga: "Eduard Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA60": { ga: "Dorina Soto", LV: "07:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA61": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA62": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA63": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA64": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA65": { ga: "Cinthia Guevara", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA66": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA67": { ga: "Julissa Ramírez", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA68": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA69": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA70": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA71": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA72": { ga: "Néstor Varela", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA73": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA74": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA75": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA76": { ga: "Dorina Soto", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA77": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA78": { ga: "Néstor Varela", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA79": { ga: "Bety Lizardo", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA80": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA81": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA82": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA83": { ga: "Cinthia Guevara", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA84": { ga: "Julissa Ramírez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA85": { ga: "Cinthia Guevara", LV: "07:00:00", S: "07:00:00", D: "09:00:00" },
+    "FA86": { ga: "Bety Lizardo", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA87": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA88": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA89": { ga: "Néstor Varela", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA90": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA91": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA92": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA93": { ga: "Dennis Rodríguez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA94": { ga: "Claudia Benítez", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA95": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA96": { ga: "Emilson Díaz", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA97": { ga: "Néstor Varela", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA98": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA99": { ga: "Laura Hernández", LV: "07:00:00", S: "07:00:00", D: "07:00:00" },
+    "FA100": { ga: "Julissa Ramírez", LV: "08:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA101": { ga: "Emilson Díaz", LV: "08:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA102": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA103": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA104": { ga: "Julissa Ramírez", LV: "08:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA105": { ga: "Julissa Ramírez", LV: "08:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA107": { ga: "Eduard Hernández", LV: "07:00:00", S: "08:00:00", D: "09:00:00" },
+    "FA108": { ga: "Enma Romero", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA109": { ga: "Bety Lizardo", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA110": { ga: "Néstor Varela", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA111": { ga: "Dorina Soto", LV: "07:00:00", S: "08:00:00", D: "08:00:00" },
+    "FA112": { ga: "Néstor Varela", LV: "07:00:00", S: "07:00:00", D: "08:00:00" },
+    "FA113": { ga: "Diana Fortín", LV: "07:00:00", S: "07:00:00", D: "08:00:00" }
+};
+
+let usuarioActual = "ADMIN"; // Rol por defecto
+let registrosProcesadosGlobal = [];
+let totalSucursalesArchivo = 0;
+let ultimoArchivoMarcas = null;
+
+const dzAperturas = document.getElementById('drop-zone-aperturas');
+const fileAperturas = document.getElementById('file-aperturas');
+const filtroGA = document.getElementById('filtro-ga');
+const filtroSucursal = document.getElementById('filtro-sucursal');
+const btnExportar = document.getElementById('btn-exportar');
+const btnLimpiar = document.getElementById('btn-limpiar');
+
+// LÓGICA DE LOGIN
+function iniciarSesion() {
+    usuarioActual = document.getElementById('select-usuario').value;
+    document.getElementById('current-user-display').innerText = 
+        usuarioActual === "ADMIN" ? "Administrador Global" : usuarioActual;
+    
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-dashboard').style.display = 'block';
+    
+    limpiarHojaDashboard(); // Resetear filtros y datos al entrar
+}
+
+function cerrarSesion() {
+    document.getElementById('main-dashboard').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'block';
+}
+
+// EVENT LISTENERS DEL DASHBOARD
+dzAperturas.addEventListener('click', () => fileAperturas.click());
+dzAperturas.addEventListener('dragover', (e) => { e.preventDefault(); dzAperturas.style.borderColor = 'var(--primary-color)'; });
+dzAperturas.addEventListener('dragleave', () => dzAperturas.style.borderColor = '#cbd5e1');
+dzAperturas.addEventListener('drop', (e) => {
+    e.preventDefault(); dzAperturas.style.borderColor = '#cbd5e1';
+    if (e.dataTransfer.files[0]) { ultimoArchivoMarcas = e.dataTransfer.files[0]; procesarHTMLAperturas(ultimoArchivoMarcas); }
+});
+fileAperturas.addEventListener('change', (e) => {
+    if (e.target.files[0]) { ultimoArchivoMarcas = e.target.files[0]; procesarHTMLAperturas(e.target.files[0]); }
+});
+
+filtroGA.addEventListener('change', aplicarFiltroTabla);
+filtroSucursal.addEventListener('change', aplicarFiltroTabla);
+document.getElementById('select-mes').addEventListener('change', () => { if(ultimoArchivoMarcas) interstateProcess(ultimoArchivoMarcas); });
+document.getElementById('select-anio').addEventListener('change', () => { if(ultimoArchivoMarcas) interstateProcess(ultimoArchivoMarcas); });
+btnExportar.addEventListener('click', exportarAExcel);
+btnLimpiar.addEventListener('click', limpiarHojaDashboard);
+
+function limpiarHoraASegundos(horaStr) {
+    if (!horaStr) return 0;
+    let h = horaStr.replace(/["\s]/g, '').trim().toLowerCase();
+    if (h === "" || h === "0" || h.includes("&nbsp;")) return 0;
+    if (h === "00:00:00") return -1; 
+
+    let esPM = h.includes("pm") || h.includes("p.m");
+    let esAM = h.includes("am") || h.includes("a.m");
+    h = h.replace(/a\.m\.|p\.m\.|am|pm/g, "").trim();
+
+    let partes = h.split(':');
+    if (partes.length < 2) return 0;
+
+    let horas = parseInt(partes[0], 10);
+    let minutos = parseInt(partes[1], 10);
+    let segundos = partes[2] ? parseInt(partes[2], 10) : 0;
+
+    if (esPM && horas < 12) horas += 12;
+    if (esAM && horas === 12) horas = 0;
+
+    return (horas * 3600) + (minutos * 60) + segundos;
+}
+
+function convertirSegundosA_String(totalSegundos) {
+    if (totalSegundos === -1) return "00:00:00";
+    const hrs = Math.floor(totalSegundos / 3600);
+    const min = Math.floor((totalSegundos % 3600) / 60);
+    const seg = totalSegundos % 60;
+    return `${hrs.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}:${seg.toString().padStart(2, '0')}`;
+}
+
+function interstateProcess(file) {
+    procesarHTMLAperturas(file);
+}
+
+function procesarHTMLAperturas(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(e.target.result, "text/html");
+        
+        const tablas = doc.querySelectorAll("table");
+        if (tablas.length === 0) {
+            alert("No se encontraron tablas de marcas válidas en el archivo.");
+            return;
+        }
+
+        let tablaMatriz = tablas.length > 1 ? tablas[1] : tablas[0];
+        const filas = tablaMatriz.querySelectorAll("tr");
+
+        const mesSeleccionado = parseInt(document.getElementById('select-mes').value, 10);
+        const anioSeleccionado = parseInt(document.getElementById('select-anio').value, 10);
+        
+        registrosProcesadosGlobal = [];
+        let sucursalesDetectadas = new Set();
+
+        filas.forEach((fila) => {
+            const celdas = fila.querySelectorAll("td");
+            if (celdas.length < 2) return; 
+
+            const sucursalId = celdas[0].textContent.trim().toUpperCase();
+            if (!sucursalId.startsWith("FA") && !sucursalId.startsWith("EC") && !sucursalId.startsWith("RF") && !sucursalId.startsWith("DE")) return;
+
+            const configSucursal = matrizHorarios[sucursalId] || { ga: "No Asignado", LV: "07:00:00", S: "07:00:00", D: "08:00:00" };
+
+            // RESTRICCIÓN CLAVE: Si el usuario es un GA y esta sucursal no es suya, la ignora por completo
+            if (usuarioActual !== "ADMIN" && configSucursal.ga !== usuarioActual) {
+                return;
+            }
+
+            sucursalesDetectadas.add(sucursalId);
+
+            for (let i = 1; i < celdas.length; i++) {
+                let diaDelMes = i; 
+                let horaRealStr = celdas[i].textContent.trim();
+
+                if (!horaRealStr || horaRealStr.includes(" ")) continue;
+
+                let horaRealSegundos = limpiarHoraASegundos(horaRealStr);
+                if (horaRealSegundos === 0) continue;
+
+                const fechaObj = new Date(anioSeleccionado, mesSeleccionado, diaDelMes);
+                let diaSemanaIndex = fechaObj.getDay(); 
+
+                const nombresDias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+                let nombreDiaActual = nombresDias[diaSemanaIndex];
+
+                let horaTeoricaStr = configSucursal.LV;
+                if (diaSemanaIndex === 6) horaTeoricaStr = configSucursal.S;
+                if (diaSemanaIndex === 0) horaTeoricaStr = configSucursal.D;
+
+                let horaTeoricaSegundos = limpiarHoraASegundos(horaTeoricaStr);
+                let horaLimiteSegundos = horaTeoricaSegundos - (10 * 60);
+
+                if (horaRealSegundos === -1 || horaRealSegundos > horaLimiteSegundos) {
+                    let horaLimiteStr = convertirSegundosA_String(horaLimiteSegundos); // Corregido para que calcule la hora límite real
+                    let fechaFormateada = `${diaDelMes.toString().padStart(2, '0')}/${(mesSeleccionado + 1).toString().padStart(2, '0')}/${anioSeleccionado}`;
+
+                    registrosProcesadosGlobal.push({
+                        fecha: fechaFormateada,
+                        diaNombre: nombreDiaActual,
+                        sucursal: sucursalId,
+                        ga: configSucursal.ga,
+                        teorico: horaTeoricaStr,
+                        limite: horaLimiteStr,
+                        real: convertirSegundosA_String(horaRealSegundos)
+                    });
+                }
+            }
+        });
+
+        totalSucursalesArchivo = sucursalesDetectadas.size;
+        dzAperturas.classList.add('success');
+        document.getElementById('status-aperturas').style.display = "block";
+
+        actualizarListasDesplegables(sucursalesDetectadas);
+        aplicarFiltroTabla();
+    };
+    reader.readAsText(file, 'UTF-8');
+}
+
+function actualizarListasDesplegables(sucursalesSet) {
+    if (usuarioActual === "ADMIN") {
+        // El administrador ve todo y puede usar todos los filtros
+        const gasUnicos = new Set();
+        sucursalesSet.forEach(sucursal => {
+            if(matrizHorarios[sucursal]) gasUnicos.add(matrizHorarios[sucursal].ga);
+        });
+
+        filtroGA.innerHTML = '<option value="TODOS">-- Todos los GAs --</option>';
+        Array.from(gasUnicos).sort().forEach(ga => {
+            let option = document.createElement('option');
+            option.value = ga; option.text = ga;
+            filtroGA.appendChild(option);
+        });
+        filtroGA.disabled = false;
+        filtroGA.value = "TODOS";
+    } else {
+        // Un GA específico queda bloqueado en su propio nombre
+        filtroGA.innerHTML = `<option value="${usuarioActual}">${usuarioActual}</option>`;
+        filtroGA.value = usuarioActual;
+        filtroGA.disabled = true; // Bloqueado por seguridad
+    }
+
+    // Actualizar filtro de sucursales (Solo mostrará las FAs permitidas detectadas)
+    filtroSucursal.innerHTML = '<option value="TODAS">-- Todas las Sucursales --</option>';
+    Array.from(sucursalesSet).sort().forEach(sucursal => {
+        let option = document.createElement('option');
+        option.value = sucursal; option.text = sucursal;
+        filtroSucursal.appendChild(option);
+    });
+    filtroSucursal.disabled = false;
+}
+
+function aplicarFiltroTabla() {
+    const gaSeleccionado = filtroGA.value;
+    const sucursalSeleccionada = filtroSucursal.value;
+    
+    let htmlTabla = '';
+    let contadorMultasFiltradas = 0;
+    let sucursalesContadasFiltro = new Set();
+
+    registrosProcesadosGlobal.forEach(reg => {
+        const cumpleGA = (gaSeleccionado === "TODOS" || reg.ga === gaSeleccionado);
+        const cumpleSucursal = (sucursalSeleccionada === "TODAS" || reg.sucursal === sucursalSeleccionada);
+
+        if (cumpleGA && cumpleSucursal) {
+            contadorMultasFiltradas++;
+            sucursalesContadasFiltro.add(reg.sucursal);
+            
+            htmlTabla += `<tr>
+                <td>${reg.fecha}</td>
+                <td>${reg.diaNombre}</td>
+                <td class="sucursal-focus">${reg.sucursal}</td>
+                <td>${reg.ga}</td>
+                <td>${reg.teorico}</td>
+                <td>${reg.limite}</td> <td style="font-weight: 700; color: var(--danger-color);">${reg.real}</td>
+                <td><span class="badge-tarde">Tarde</span></td>
+                <td><span class="text-multa">L 200.00</span></td>
+            </tr>`;
+        }
+    });
+
+    if (contadorMultasFiltradas === 0) {
+        htmlTabla = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 40px; font-weight: 500;">No se han procesado desvíos u aperturas tardías en los filtros seleccionados.</td></tr>`;
+        btnExportar.disabled = true;
+    } else {
+        btnExportar.disabled = false;
+    }
+
+    document.getElementById('tabla-resultados').querySelector('tbody').innerHTML = htmlTabla;
+    
+    document.getElementById('total-evaluadas').innerText = sucursalSeleccionada !== "TODAS" ? 1 : (gaSeleccionado !== "TODOS" ? sucursalesContadasFiltro.size : totalSucursalesArchivo);
+    document.getElementById('total-multas').innerText = contadorMultasFiltradas;
+    document.getElementById('monto-total-multas').innerText = `L ${parseFloat(contadorMultasFiltradas * 200).toFixed(2)}`;
+}
+
+function limpiarHojaDashboard() {
+    registrosProcesadosGlobal = [];
+    totalSucursalesArchivo = 0;
+    ultimoArchivoMarcas = null;
+    
+    fileAperturas.value = "";
+    dzAperturas.classList.remove('success');
+    document.getElementById('status-aperturas').style.display = "none";
+    
+    if (usuarioActual === "ADMIN") {
+        filtroGA.innerHTML = '<option value="TODOS">-- Todos los GAs --</option>';
+        filtroGA.value = "TODOS";
+        filtroGA.disabled = true;
+    } else {
+        filtroGA.innerHTML = `<option value="${usuarioActual}">${usuarioActual}</option>`;
+        filtroGA.value = usuarioActual;
+        filtroGA.disabled = true;
+    }
+    
+    filtroSucursal.innerHTML = '<option value="TODAS">-- Todas las Sucursales --</option>';
+    filtroSucursal.value = "TODAS";
+    filtroSucursal.disabled = true;
+    
+    aplicarFiltroTabla();
+}
+
+function exportarAExcel() {
+    const gaSeleccionado = filtroGA.value;
+    const sucursalSeleccionada = filtroSucursal.value;
+    
+    const datosFiltrados = registrosProcesadosGlobal.filter(reg => {
+        const cumpleGA = (gaSeleccionado === "TODOS" || reg.ga === gaSeleccionado);
+        const cumpleSucursal = (sucursalSeleccionada === "TODAS" || reg.sucursal === sucursalSeleccionada);
+        return cumpleGA && cumpleSucursal;
+    });
+
+    if (datosFiltrados.length === 0) return;
+
+    const selectMes = document.getElementById('select-mes');
+    const nombreMes = selectMes.options[selectMes.selectedIndex].text;
+    const anio = document.getElementById('select-anio').value;
+
+    let xmlTemplate = `<?xml version="1.0" encoding="UTF-8"?>
+    <?mso-application progid="Excel.Sheet"?>
+    <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+               xmlns:o="urn:schemas-microsoft-com:office:office"
+               xmlns:x="urn:schemas-microsoft-com:office:excel"
+               xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+               xmlns:html="http://www.w3.org/TR/REC-html40">
+     <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
+      <Author>Farmacias del Ahorro</Author>
+      <Created>${new Date().toISOString()}</Created>
+     </DocumentProperties>
+     <Styles>
+      <Style ss:ID="Default" ss:Name="Normal">
+       <Alignment ss:Vertical="Bottom"/>
+       <Borders/>
+       <Font ss:FontName="Segoe UI" x:Family="Swiss" ss:Size="11" ss:Color="#000000"/>
+       <Interior/>
+       <NumberFormat/>
+       <Protection/>
+      </Style>
+      <Style ss:ID="HeaderStyle">
+       <Font ss:FontName="Segoe UI" x:Family="Swiss" ss:Size="11" ss:Color="#FFFFFF" ss:Bold="1"/>
+       <Interior ss:Color="#0B2347" ss:Pattern="Solid"/>
+       <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      </Style>
+      <Style ss:ID="CurrencyStyle">
+       <NumberFormat ss:Format="&quot;L &quot;#,##0.00;[Red]\(&quot;L &quot;#,##0.00\)"/>
+       <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      </Style>
+      <Style ss:ID="CenterText">
+       <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      </Style>
+     </Styles>
+     <Worksheet ss:Name="Desvíos Aperturas">
+      <Table>
+       <Column ss:Width="100"/>
+       <Column ss:Width="100"/>
+       <Column ss:Width="85"/>
+       <Column ss:Width="180"/>
+       <Column ss:Width="110"/>
+       <Column ss:Width="120"/>
+       <Column ss:Width="110"/>
+       <Column ss:Width="90"/>
+       <Column ss:Width="100"/>
+       <Row ss:Height="24">
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Fecha Desvío</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Día</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Sucursal</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Gerente de Área (GA)</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Horario Teórico</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Hora Límite (-10 min)</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Hora Registrada</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Estatus</Data></Cell>
+        <Cell ss:StyleID="HeaderStyle"><Data ss:Type="String">Multa</Data></Cell>
+       </Row>`;
+
+    datosFiltrados.forEach(reg => {
+        xmlTemplate += `
+       <Row ss:Height="18">
+        <Cell ss:StyleID="CenterText"><Data ss:Type="String">${reg.fecha}</Data></Cell>
+        <Cell><Data ss:Type="String">${reg.diaNombre}</Data></Cell>
+        <Cell ss:StyleID="CenterText"><Data ss:Type="String">${reg.sucursal}</Data></Cell>
+        <Cell><Data ss:Type="String">${reg.ga}</Data></Cell>
+        <Cell ss:StyleID="CenterText"><Data ss:Type="String">${reg.teorico}</Data></Cell>
+        <Cell ss:StyleID="CenterText"><Data ss:Type="String">${reg.limite}</Data></Cell>
+        <Cell ss:StyleID="CenterText"><Data ss:Type="String">${reg.real}</Data></Cell>
+        <Cell ss:StyleID="CenterText"><Data ss:Type="String">Tarde</Data></Cell>
+        <Cell ss:StyleID="CurrencyStyle"><Data ss:Type="Number">200.00</Data></Cell>
+       </Row>`;
+    });
+
+    xmlTemplate += `
+      </Table>
+      <WorksheetOptions xmlns="urn:schemas-microsoft-com:excel">
+       <Selected/>
+       <ProtectObjects>False</ProtectObjects>
+       <ProtectScenarios>False</ProtectScenarios>
+      </WorksheetOptions>
+     </Worksheet>
+    </Workbook>`;
+
+    const blob = new Blob([xmlTemplate], { type: "application/vnd.ms-excel;charset=utf-8" });
+    const link = document.createElement("a");
+    
+    let sufijoArchivo = "";
+    if (gaSeleccionado !== "TODOS") sufijoArchivo += `_GA_${gaSeleccionado.replace(/\s+/g, '_')}`;
+    if (sucursalSeleccionada !== "TODAS") sufijoArchivo += `_${sucursalSeleccionada}`;
+    if (gaSeleccionado === "TODOS" && sucursalSeleccionada === "TODAS") sufijoArchivo = "_CONSOLIDADO";
+    
+    link.href = URL.createObjectURL(blob);
+    link.download = `Reporte_Aperturas${sufijoArchivo}_${nombreMes}_${anio}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+
+</body>
+</html>
