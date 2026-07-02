@@ -750,7 +750,7 @@ function procesarHTMLAperturas(file) {
                 if (diaSemanaIndex === 0) horaTeoricaStr = configSucursal.D;
 
                 let horaTeoricaSegundos = limpiarHoraASegundos(horaTeoricaStr);
-                let horaLimiteSegundos = horaTeoricaSegundos - (10 * 60);
+                let horaLimiteSegundos = horaTeoricaSegundos - (8 * 60);
 
                 if (horaRealSegundos === -1 || horaRealSegundos > horaLimiteSegundos) {
                     let horaLimiteStr = convertirSegundosA_String(horaLimiteSegundos); // Corregido para que calcule la hora límite real
